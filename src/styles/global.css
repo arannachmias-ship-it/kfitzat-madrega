@@ -3,7 +3,17 @@
    פלטה: פטרול, בון, ציטרון.  הציטרון מסמן רק "איפה ללחוץ".
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@300;400;500;700&display=swap');
+/* הגופנים יושבים באתר עצמו ולא נטענים מגוגל: הטקסט מופיע מהר יותר, בעיקר בטלפון */
+@import '@fontsource/secular-one/hebrew-400.css';
+@import '@fontsource/secular-one/latin-400.css';
+@import '@fontsource/heebo/hebrew-300.css';
+@import '@fontsource/heebo/latin-300.css';
+@import '@fontsource/heebo/hebrew-400.css';
+@import '@fontsource/heebo/latin-400.css';
+@import '@fontsource/heebo/hebrew-500.css';
+@import '@fontsource/heebo/latin-500.css';
+@import '@fontsource/heebo/hebrew-700.css';
+@import '@fontsource/heebo/latin-700.css';
 
 :root {
   /* --- surface --- */
