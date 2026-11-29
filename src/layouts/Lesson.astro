@@ -103,6 +103,9 @@ const demoEntry = demo ? await getEntry('efshar', demo) : undefined;
 
 <script>
   import { initReveal } from '../scripts/reveal';
+  // מאזיני הגלילה והרוחב נרשמים פעם אחת בלבד, גם אחרי מעבר בין עמודים
+  const bound = { resize: false, scroll: false };
+  let ticking = false;
   function initLesson() {
     document.querySelectorAll<HTMLTableElement>('.lsn__body table').forEach((t) => {
       if (t.parentElement?.classList.contains('lsn__tableWrap')) return;
@@ -121,7 +124,7 @@ const demoEntry = demo ? await getEntry('efshar', demo) : undefined;
       });
     };
     markScrollable();
-    window.addEventListener('resize', markScrollable, { passive: true });
+    if (!bound.resize) { bound.resize = true; window.addEventListener('resize', markScrollable, { passive: true }); }
     // split the key quote into words so it can reveal one word at a time
     document.querySelectorAll<HTMLElement>('.lsn__body blockquote:not(.reveal)').forEach((q) => {
       q.querySelectorAll('p').forEach((p) => {
@@ -133,16 +136,14 @@ const demoEntry = demo ? await getEntry('efshar', demo) : undefined;
     initReveal();
     // progress fallback for browsers without scroll-driven animations
     if (CSS.supports('animation-timeline: scroll()')) return;
-    const bar = document.querySelector<HTMLElement>('.lsn__progress i');
-    if (!bar) return;
-    let ticking = false;
     const update = () => {
+      const bar = document.querySelector<HTMLElement>('.lsn__progress i');
       const d = document.documentElement;
-      bar.style.setProperty('--p', String(Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight))));
+      if (bar) bar.style.setProperty('--p', String(Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight))));
       ticking = false;
     };
     update();
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    if (!bound.scroll) { bound.scroll = true; window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true }); }
   }
   initLesson();
   document.addEventListener('astro:page-load', initLesson);

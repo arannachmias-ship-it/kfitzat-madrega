@@ -18,7 +18,7 @@ function countUp(el: HTMLElement) {
 }
 
 export function initReveal() {
-  const targets = document.querySelectorAll<HTMLElement>('.reveal:not(.is-in), [data-count]:not(.is-in), [data-stagger]:not(.is-in)');
+  const targets = document.querySelectorAll<HTMLElement>('.reveal:not(.is-in):not([data-rv]), [data-count]:not(.is-in):not([data-rv]), [data-stagger]:not(.is-in):not([data-rv])');
   if (!targets.length) return;
   if (!('IntersectionObserver' in window)) { targets.forEach((t) => t.classList.add('is-in')); return; }
   const io = new IntersectionObserver((entries) => {
@@ -38,5 +38,6 @@ export function initReveal() {
       io.unobserve(el);
     }
   }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
-  targets.forEach((t) => io.observe(t));
+  // מסמנים מה שכבר במעקב, כדי שהפעלה שנייה באותו עמוד לא תספור ותניע פעמיים
+  targets.forEach((t) => { t.dataset.rv = '1'; io.observe(t); });
 }

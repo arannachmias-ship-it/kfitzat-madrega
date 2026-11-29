@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import subscribe from './api/subscribe.js';
 import pniya from './api/pniya.js';
 import confirm from './api/confirm.js';
-import { makeToken, verifyToken, LEGACY_UNTIL } from './lib/confirm-token.js';
+import { makeToken, verifyToken } from './lib/confirm-token.js';
 import { _resetRateLimits } from './lib/api-guard.js';
 import crypto from 'node:crypto';
 
@@ -114,8 +114,7 @@ r = res(); await confirm(req({ method: 'GET', url: `/api/confirm?e=a%40b.co&t=${
 ok(r.out.redirect === '/toda?status=expired', 'טוקן בן 15 יום: expired');
 const legacy = crypto.createHmac('sha256', secret).update('a@b.co').digest('base64url');
 r = res(); await confirm(req({ method: 'GET', url: `/api/confirm?e=a%40b.co&t=${legacy}` }), r);
-ok(r.out.redirect === '/toda?status=ok', 'קישור בפורמט הישן עדיין עובד עד ' + new Date(LEGACY_UNTIL).toISOString().slice(0, 10));
-ok(verifyToken('a@b.co', legacy, secret, LEGACY_UNTIL + 1) === 'invalid', 'ואחרי התאריך: נדחה');
+ok(r.out.redirect === '/toda?status=invalid', 'קישור בפורמט הישן (בלי תפוגה): נדחה');
 r = res(); await confirm(req({ method: 'POST', url: `/api/confirm?e=a%40b.co&t=${good}` }), r);
 ok(r.out.status === 405, 'POST ל־confirm: 405');
 fetchMode = 'throw';

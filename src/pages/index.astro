@@ -233,6 +233,8 @@ const rounds = [
   // spotlight border: two CSS variables follow the pointer, nothing else runs
   function initSpot() {
     document.querySelectorAll<HTMLElement>('[data-spot]').forEach((el) => {
+      if (el.dataset.spotReady) return;
+      el.dataset.spotReady = '1';
       el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
         el.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -339,7 +341,8 @@ const rounds = [
   .lesson__link::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
     background: radial-gradient(260px circle at var(--mx) var(--my), rgba(198, 214, 63, 0.9), transparent 60%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
     opacity: 0; transition: opacity var(--dur-base) ease;
   }
   .lesson__link::after {

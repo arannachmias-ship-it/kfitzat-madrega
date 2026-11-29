@@ -40,6 +40,32 @@ function okCode(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// ניחוש הקוד בכוח: אחרי 20 קודים שגויים מאותה כתובת, נועלים אותה לעשר דקות. גם קוד נכון לא עובר בזמן הנעילה.
+const FAILS = new Map();
+const FAIL_MAX = 20;
+const FAIL_WINDOW = 10 * 60_000;
+function recentFails(ip) {
+  const now = Date.now();
+  const a = (FAILS.get(ip) || []).filter((t) => now - t < FAIL_WINDOW);
+  if (a.length) FAILS.set(ip, a); else FAILS.delete(ip);
+  return a;
+}
+/** true אם הקוד נכון. אחרת עונה בעצמו (401 או 429) ומחזיר false. */
+function guardCode(req, res, ip) {
+  if (recentFails(ip).length >= FAIL_MAX) {
+    logEvent('live', 'code_locked');
+    res.status(429).json({ error: 'rate_limited' });
+    return false;
+  }
+  if (!okCode(req)) {
+    FAILS.set(ip, [...recentFails(ip), Date.now()]);
+    logEvent('live', 'bad_code');
+    res.status(401).json({ error: 'bad_code' });
+    return false;
+  }
+  return true;
+}
+
 async function readRaw(req, max) {
   const declared = Number(req.headers?.['content-length'] || 0);
   if (declared > max) throw Object.assign(new Error('body_too_large'), { status: 413 });
@@ -163,7 +189,7 @@ export default async function handler(req, res) {
     }
     if (op === 'agent' && req.method === 'POST') {
       if (!isSameSite(req)) return res.status(403).json({ error: 'forbidden' });
-      if (!okCode(req)) { logEvent('live', 'bad_code'); return res.status(401).json({ error: 'bad_code' }); }
+      if (!guardCode(req, res, ip)) return;
       const body = await readJson(req, 4096);
       const u = String(body.url || '').trim();
       const room = cleanRoom(body.room);
@@ -189,7 +215,7 @@ export default async function handler(req, res) {
     }
     if (op === 'manifest' && req.method === 'POST') {
       if (!isSameSite(req)) return res.status(403).json({ error: 'forbidden' });
-      if (!okCode(req)) { logEvent('live', 'bad_code'); return res.status(401).json({ error: 'bad_code' }); }
+      if (!guardCode(req, res, ip)) return;
       const body = await readJson(req, 64 * 1024);
       const items = (Array.isArray(body.items) ? body.items : []).slice(0, 200).map((it) => ({
         id: clean(it.id, 48),
@@ -231,7 +257,7 @@ export default async function handler(req, res) {
     }
     if (op === 'part' && req.method === 'POST') {
       if (!isSameSite(req)) return res.status(403).json({ error: 'forbidden' });
-      if (!okCode(req)) { logEvent('live', 'bad_code'); return res.status(401).json({ error: 'bad_code' }); }
+      if (!guardCode(req, res, ip)) return;
       const id = String(url.searchParams.get('id') || '');
       const n = Number(url.searchParams.get('n'));
       if (!ID_RE.test(id) || !Number.isInteger(n) || n < 0 || n > 99) return res.status(400).json({ error: 'bad_part' });
@@ -252,7 +278,7 @@ export default async function handler(req, res) {
     }
     if (op === 'clear' && req.method === 'POST') {
       if (!isSameSite(req)) return res.status(403).json({ error: 'forbidden' });
-      if (!okCode(req)) return res.status(401).json({ error: 'bad_code' });
+      if (!guardCode(req, res, ip)) return;
       const w = url.searchParams.get('what');
       const what = ['votes', 'film', 'agent'].includes(w) ? w : 'all';
       const prefixes = what === 'all' ? [`${ROOT}/votes/`, `${ROOT}/film/`, `${ROOT}/agent/`] : [`${ROOT}/${what}/`];

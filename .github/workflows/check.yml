@@ -1,0 +1,22 @@
+# בדיקות אוטומטיות בכל בקשת שינוי ובכל עדכון של main:
+# האתר נבנה, והבדיקות של הטפסים ושל כלי הסדנה רצות. בלי זה בדיקה שנשברת לא נתפסת.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:api
+      - run: npm run check:live
