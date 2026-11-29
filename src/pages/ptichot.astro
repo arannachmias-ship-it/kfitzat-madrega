@@ -1,0 +1,213 @@
+---
+// חמש פתיחות לישיבת צוות: מתנה שמקבלים מהרשתות. טעימה מהסדנה, לא מדריך.
+// כלל: כל פתיחה היא חמש דקות, מהטלפון, עם טקסט מוכן להעתקה. בלי מידע של לקוחות.
+import Base from '../layouts/Base.astro';
+import ContactWays from '../components/ContactWays.astro';
+import Il from '../components/Il.astro';
+
+const steps = [
+  'בוחרים פתיחה אחת לישיבה. חמש דקות, לא יותר.',
+  'כל אחד פותח בטלפון אפליקציית AI שיש לו: ChatGPT, Gemini, Claude או Copilot. גם הגרסה החינמית מספיקה.',
+  'מעתיקים את הטקסט, משלימים את מה שבסוגריים המרובעים, ושולחים.',
+  'מקריאים בקול. זה החלק החשוב.',
+];
+
+const openers = [
+  {
+    il: 'proud',
+    alt: 'איור: שני עובדים חוגגים על מדרגות, אחד מהם מניף טלפון',
+    h: 'הצוות כגיבורי על',
+    d: 'כל אחד מגלה איזה גיבור על הוא בעבודה. מתאים לצוות שעוד לא נגע ב-AI, כי אין כאן תשובה לא נכונה.',
+    p: 'אני [התפקיד שלי]. הדבר שאני הכי טוב בו בעבודה: [משפט אחד].\nתמציא לי דמות של גיבור על שמבוססת על זה: שם, כוח על אחד, נקודת תורפה מצחיקה אחת ומשפט מחץ.\nעד ארבע שורות, בעברית, בהומור טוב.',
+    e: 'סבב מהיר שבו כל אחד מקריא את השם ואת משפט המחץ. אם האפליקציה שלכם יודעת ליצור תמונות, בקשו ממנה גם פוסטר קולנוע של הגיבור.',
+  },
+  {
+    il: 'lyrics',
+    alt: 'איור: דף ועיפרון, ומהם עולים תווים',
+    h: 'החמשיר של השבוע',
+    d: 'הצוות מסכם את השבוע שעבר בחמש שורות בחרוזים. עובדים בזוגות או בשלשות.',
+    p: 'כתוב חמשיר מצחיק בעברית על הצוות שלנו, לפי שלושה דברים שקרו לנו השבוע:\n1. [משהו שהצליח]\n2. [משהו שהשתבש]\n3. [משהו שכולם דיברו עליו]\nבלי שמות של אנשים או לקוחות, ובהומור טוב.',
+    e: 'כל קבוצה מקריאה, והצוות בוחר את החמשיר של השבוע. לא אהבתם את התוצאה? כתבו "תנסה שוב, יותר מצחיק". כך לומדים שמותר לבקש שוב.',
+  },
+  {
+    il: 'confident',
+    alt: 'איור: טלפון עם משקפי שמש, ומעליו סימן וי, איקס וסימן שאלה',
+    h: 'שתי אמיתות ושקר',
+    d: 'ה-AI כותב שלוש עובדות על התחום שלכם, אחת מהן מומצאת, והצוות מנחש איזו. זו הפתיחה שמלמדת הכי הרבה: רואים בעיניים שהכלי נשמע בטוח גם כשהוא ממציא.',
+    p: 'כתוב שלוש עובדות קצרות על [התחום שלנו, בכמה מילים].\nשתיים נכונות ואחת מומצאת, אבל שתישמע אמינה לגמרי.\nאל תגלה איזו מומצאת עד שאכתוב "תגלה".',
+    e: 'הצבעה בחדר, ואז כותבים "תגלה". שווה לבדוק בחיפוש רגיל גם אחת מהעובדות שהוצגו כנכונות: לפעמים גם היא לא מדויקת, וזה בדיוק השיעור.',
+  },
+  {
+    il: 'manager',
+    alt: 'איור: מנהל חנות עומד בידיים שלובות מול מדפים',
+    h: 'הלקוח הכי קשה',
+    d: 'מתנדב אחד מתאמן על שיחה קשה מול ה-AI, וכל החדר עוזר לו לענות. עובד הכי טוב כשהטלפון מוקרן על מסך.',
+    p: 'שחק לקוח ישראלי עסוק וספקן של [סוג העסק שלנו].\nאני מנסה [מה שאני רוצה להשיג, למשל לקבוע פגישה].\nענה במשפט או שניים בכל פעם, בעברית מדוברת. קשוח אבל מכבד, ואל תוותר בקלות.\nכשאכתוב "משוב", צא מהדמות ותן לי ציון מ-1 עד 5 ומשפט אחד שהיה משנה את השיחה.\nהשתמש רק בשמות בדויים.',
+    e: 'אחרי שלוש או ארבע הודעות כותבים "משוב", וקוראים אותו יחד. השאלה לחדר: האם המשפט שהוא הציע באמת היה עובד אצלנו?',
+  },
+  {
+    il: 'predict',
+    alt: 'איור: שעון חול וטלפון עם סימן שאלה',
+    h: 'הכותרת של דצמבר הבא',
+    d: 'כל אחד כותב את כותרת העיתון שתספר על ההישג של הצוות בעוד שנה. מתאים לישיבת סוף שנה או לפתיחת תכנון.',
+    p: 'אנחנו צוות [סוג הצוות].\nכתוב כותרת ראשית וכותרת משנה של כתבה בעיתון מדצמבר הבא, שמספרת על ההישג הגדול שלנו השנה.\nההישג: [משפט אחד שאני בוחר].\nבסגנון עיתונאי, קצת מוגזם.',
+    e: 'מקריאים את הכותרות, ובוחרים אחת שתיתלה על הקיר. אחרי הצחוק נשארת רשימה של מה שאנשים באמת רוצים שיקרה.',
+  },
+];
+
+const rules = [
+  { h: 'בלי מידע אמיתי של לקוחות', d: 'לא שמות, לא מספרים מהמערכת, לא מסמכים. בפתיחות האלה אין בהם צורך.' },
+  { h: 'מקריאים בקול', d: 'מה שמוריד את החשש מ-AI הוא לראות שכולם מנסים, כולל המנהלת.' },
+  { h: 'חמש דקות וזהו', d: 'עדיף שיישאר טעם של עוד.' },
+];
+---
+<Base
+  title="חמש פתיחות לישיבת צוות עם AI · Nexadapt"
+  description="חמש פעילויות של חמש דקות לפתיחת ישיבת צוות עם AI. צריך רק טלפונים, ולכל פתיחה יש טקסט מוכן להעתקה. מתנה מ-Nexadapt."
+>
+  <section class="band-hero top">
+    <div class="wrap top__in">
+      <div>
+        <p class="top__kicker rise"><span class="dot" aria-hidden="true"></span>מתנה מאיתנו</p>
+        <h1 class="top__title rise">חמש פתיחות לישיבת צוות עם AI</h1>
+        <p class="top__sub rise">חמש פעילויות של חמש דקות, שכל מנהלת או מנהל יכולים להריץ בישיבה הקרובה. צריך רק טלפונים, ואף אחד לא צריך לדעת כלום מראש.</p>
+      </div>
+      <div class="top__media">
+        <Il name="create" size={380} eager alt="איור: שלושה עובדים סביב שולחן, כל אחד מרים טלפון, ומכל טלפון יוצא משהו אחר" />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="how-t">
+    <h2 id="how-t" class="sec__t">איך זה עובד</h2>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="steps__i"><span class="num" aria-hidden="true">{i + 1}</span><span>{s}</span></li>
+      ))}
+    </ol>
+    <p class="sec__note">מי שאין לו אפליקציה כזאת בטלפון מצטרף למי שיושב לידו.</p>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="list-t">
+    <h2 id="list-t" class="sec__t">חמש הפתיחות</h2>
+    <ol class="ops">
+      {openers.map((o, i) => (
+        <li class="op reveal">
+          <div class="il-panel op__il"><Il name={o.il} size={190} still alt={o.alt} /></div>
+          <div class="op__body">
+          <div class="op__head">
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <h3 class="op__h">{o.h}</h3>
+          </div>
+          <p class="op__d">{o.d}</p>
+          <div class="op__box">
+            <p class="op__p" id={`p-${i + 1}`}>{o.p}</p>
+            <button class="btn btn--ghost op__copy" type="button" data-copy={`p-${i + 1}`}>העתקת הטקסט</button>
+          </div>
+          <p class="op__e"><strong>בסוף:</strong> {o.e}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="rules-t">
+    <h2 id="rules-t" class="sec__t">שלושה כללים</h2>
+    <ul class="rules">
+      {rules.map((r) => (
+        <li class="rules__i"><h3>{r.h}</h3><p>{r.d}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="band-hero more">
+    <div class="wrap more__in">
+      <Il name="team" size={230} alt="איור: שלושה עובדים צוחקים עם טלפונים ביד, ומעליהם תווים, תמונות וסרטונים" />
+      <div>
+        <h2 class="more__t">זו רק טעימה.</h2>
+        <p class="more__d">בסדנת ההתנעה שלנו כל אחד בצוות יוצר בעצמו, מהטלפון: פוסטר, שיר וסרט של הצוות, וכלי שנבנה לעבודה שלכם. אנחנו מגיעים אליכם.</p>
+        <a class="btn btn--primary" href="/hatnaa">לסדנת ההתנעה</a>
+      </div>
+    </div>
+  </section>
+
+  <ContactWays />
+</Base>
+
+<script is:inline data-astro-rerun>
+(() => {
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const src = document.getElementById(btn.dataset.copy);
+      if (!src) return;
+      const text = src.textContent;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (e) {
+        const r = document.createRange();
+        r.selectNodeContents(src);
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        try { ok = document.execCommand('copy'); } catch (e2) {}
+      }
+      const old = btn.textContent;
+      btn.textContent = ok ? 'הועתק' : 'סמנו והעתיקו ידנית';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+  });
+})();
+</script>
+
+<style>
+  .dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--accent); }
+  .top { padding-block: 2.5rem 2rem; overflow: hidden; }
+  .top__in { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: center; }
+  .top__kicker { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent); font-weight: 500; font-size: var(--t-sm); margin-block-end: 0.8rem; }
+  .top__title { font-size: clamp(2.1rem, 5vw, 3.4rem); margin-block-end: 1rem; max-inline-size: 18ch; }
+  .top__sub { font-size: var(--t-xl); line-height: 1.6; color: #C2D0D4; font-weight: 300; max-inline-size: 46ch; margin: 0; }
+
+  .sec { padding-block: 3rem 0.5rem; }
+  .sec__t { font-size: var(--t-3xl); margin-block-end: 1.1rem; }
+  .sec__note { color: var(--ink-muted); font-size: var(--t-sm); margin-block-start: 1rem; }
+
+  .num { flex: none; display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  .steps__i { display: flex; align-items: flex-start; gap: 0.8rem; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-card); padding: 1rem 1.2rem; box-shadow: var(--shadow-1); color: var(--ink-muted); }
+
+  .ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  .op { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-card); padding: 1.4rem 1.5rem; box-shadow: var(--shadow-1); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.5rem; align-items: start; transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), opacity var(--dur-slow) var(--ease-out); }
+  .op:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .op__il { box-shadow: none; padding: 0.5rem; }
+  .op :global(.il img) { transition: transform var(--dur-base) var(--ease-spring); }
+  .op:hover :global(.il img) { transform: scale(1.06) rotate(-2deg); }
+  .op__head { display: flex; align-items: center; gap: 0.8rem; margin-block-end: 0.6rem; }
+  .op__h { font-size: var(--t-2xl); margin: 0; }
+  .op__d { color: var(--ink-muted); font-weight: 300; font-size: var(--t-lg); max-inline-size: 64ch; margin-block-end: 1rem; }
+  .op__box { background: var(--surface-sunk); border: 1px solid var(--rule); border-inline-start: 3px solid var(--accent); border-radius: var(--r-control); padding: 1rem 1.1rem; display: grid; gap: 0.9rem; }
+  .op__p { margin: 0; white-space: pre-line; color: var(--ink-strong); line-height: 1.7; }
+  .op__copy { justify-self: start; }
+  .op__e { color: var(--ink-muted); font-size: var(--t-sm); margin: 1rem 0 0; max-inline-size: 70ch; }
+  .op__e strong { color: var(--ink-strong); }
+
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .rules__i { border-block-start: 3px solid var(--accent); padding-block-start: 0.9rem; }
+  .rules__i h3 { font-size: var(--t-lg); font-family: var(--font-body); font-weight: 700; margin-block-end: 0.3rem; }
+  .rules__i p { color: var(--ink-muted); font-size: var(--t-sm); font-weight: 300; margin: 0; }
+
+  .more { margin-block-start: 3.5rem; padding-block: 2.5rem; }
+  .more__in { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; }
+  .more__t { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-block-end: 0.7rem; }
+  .more__d { color: #C2D0D4; font-weight: 300; font-size: var(--t-lg); max-inline-size: 58ch; margin-block-end: 1.5rem; }
+
+  @media (max-width: 900px) {
+    .steps, .rules, .top__in, .more__in { grid-template-columns: 1fr; }
+    .top__in { gap: 0.5rem; }
+    .top__media :global(.il) { inline-size: min(280px, 78%); }
+    .op { grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem; }
+    .op__il :global(.il) { inline-size: min(170px, 60%); }
+  }
+</style>
