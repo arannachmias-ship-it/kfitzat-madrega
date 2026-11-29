@@ -49,7 +49,7 @@ button.o:disabled{opacity:.5}
     const c = POLLS[poll];
     document.getElementById('kick').textContent = c.kick; document.getElementById('q').textContent = c.q; document.getElementById('sub').textContent = c.sub;
     document.title = 'ניבוי · סדנת AI לכל אחד';
-    opts.innerHTML = '';
+    opts.replaceChildren();
     c.opts.forEach((t, i) => { const b = document.createElement('button'); b.className = 'o'; b.type = 'button'; b.dataset.c = String(i); b.textContent = t; opts.appendChild(b); });
   }
   const done = () => { opts.innerHTML = poll === 'predict' ? '<div class="done">הניחוש נקלט. נגלה בסוף הסדנה.</div>' : '<div class="done">תודה. ההצבעה נקלטה, והתוצאות יופיעו על המסך.</div>'; msg.textContent = ''; };

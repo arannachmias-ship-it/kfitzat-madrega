@@ -91,6 +91,9 @@ const checkedText = checked.toLocaleDateString('he-IL', { day: 'numeric', month:
 
 <script>
   import { initReveal } from '../scripts/reveal';
+  // מאזיני הגלילה והרוחב נרשמים פעם אחת בלבד, גם אחרי מעבר בין עמודים
+  const bound = { resize: false, scroll: false };
+  let ticking = false;
   function initMadrichLesson() {
     document.querySelectorAll<HTMLTableElement>('.lsn__body table').forEach((t) => {
       if (t.parentElement?.classList.contains('lsn__tableWrap')) return;
@@ -109,7 +112,7 @@ const checkedText = checked.toLocaleDateString('he-IL', { day: 'numeric', month:
       });
     };
     markScrollable();
-    window.addEventListener('resize', markScrollable, { passive: true });
+    if (!bound.resize) { bound.resize = true; window.addEventListener('resize', markScrollable, { passive: true }); }
     document.querySelectorAll<HTMLElement>('.lsn__body blockquote:not(.reveal)').forEach((q) => {
       q.querySelectorAll('p').forEach((p) => {
         p.innerHTML = p.textContent!.split(/\s+/).filter(Boolean).map((w, i) => `<span class="w" style="transition-delay:${i * 45}ms">${w.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)}</span>`).join(' ');
@@ -119,16 +122,14 @@ const checkedText = checked.toLocaleDateString('he-IL', { day: 'numeric', month:
     });
     initReveal();
     if (CSS.supports('animation-timeline: scroll()')) return;
-    const bar = document.querySelector<HTMLElement>('.lsn__progress i');
-    if (!bar) return;
-    let ticking = false;
     const update = () => {
+      const bar = document.querySelector<HTMLElement>('.lsn__progress i');
       const d = document.documentElement;
-      bar.style.setProperty('--p', String(Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight))));
+      if (bar) bar.style.setProperty('--p', String(Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight))));
       ticking = false;
     };
     update();
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    if (!bound.scroll) { bound.scroll = true; window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true }); }
   }
   initMadrichLesson();
   document.addEventListener('astro:page-load', initMadrichLesson);

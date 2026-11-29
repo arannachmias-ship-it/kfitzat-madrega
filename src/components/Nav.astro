@@ -37,14 +37,11 @@ import Logo from './Logo.astro';
 
 <script>
   // compact the bar after a little scroll; rAF-throttled, no layout reads in the handler
-  function initNav() {
-    const nav = document.getElementById('site-nav');
-    if (!nav) return;
-    let ticking = false;
-    const update = () => { nav.classList.toggle('nav--compact', window.scrollY > 24); ticking = false; };
-    update();
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  }
+  // מאזין גלילה אחד לכל חיי העמוד. הסרגל מוחלף בכל מעבר בין עמודים, ולכן מחפשים אותו מחדש בכל עדכון
+  let ticking = false;
+  const update = () => { document.getElementById('site-nav')?.classList.toggle('nav--compact', window.scrollY > 24); ticking = false; };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  function initNav() { update(); }
   function initTheme() {
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       if (btn.dataset.bound) return;

@@ -116,4 +116,7 @@ assert.deepEqual(r.body.dead, [], 'בלי verify לא בודקים (תוצר ש�
 r = await call({ url: '/api/live?op=part&u=' + encodeURIComponent(partUrl) }); assert.equal(r.status, 200); assert.equal(Buffer.from(r.raw).toString(), 'hello');
 r = await call({ url: '/api/live?op=part&u=' + encodeURIComponent('https://evil.example/live/danshar/film/items/x') }); assert.equal(r.status, 400);
 r = await call({ method: 'POST', url: '/api/live?op=clear', headers: CODE }); assert.equal(r.status, 200); assert.equal([...blobs.keys()].length, 0);
+// ניחוש הקוד בכוח: אחרי 20 קודים שגויים הכתובת ננעלת, וגם הקוד הנכון לא עובר
+for (let i = 0; i < 20; i++) r = await call({ method: 'POST', url: '/api/live?op=clear', headers: { 'x-live-code': 'guess-' + i } });
+r = await call({ method: 'POST', url: '/api/live?op=clear', headers: CODE }); assert.equal(r.status, 429, 'אחרי 20 ניחושים שגויים: נעילה');
 console.log('check-live: כל הבדיקות עברו');

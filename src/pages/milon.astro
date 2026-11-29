@@ -5,7 +5,7 @@ import TrackNav from '../components/TrackNav.astro';
 import { TERMS, CATS, TERM_COUNT, LESSON_SLUG } from '../data/milon';
 
 // ממוין לפי אלף־בית עברי, כדי שסריקה בעין תעבוד גם בלי חיפוש
-const sorted = [...TERMS].sort((a, b) => a.he.localeCompare(b.he, 'he'));
+const sorted = TERMS.toSorted((a, b) => a.he.localeCompare(b.he, 'he'));
 const officialCount = TERMS.filter((t) => t.official).length;
 const CHECKED = '31.8.2026';
 ---

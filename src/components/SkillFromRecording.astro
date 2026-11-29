@@ -282,7 +282,7 @@
     Object.keys(pick).forEach((k) => delete pick[k]);
     root.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     out.hidden = true;
-    out.innerHTML = '';
+    out.replaceChildren();
     refresh();
   });
 
