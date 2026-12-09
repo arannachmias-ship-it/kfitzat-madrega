@@ -72,7 +72,7 @@ export const MADRICHIM: Madrich[] = [
       { slug: "ivrit", n: 3, title: "עברית: מה עובד, מה לא, ואיך עוקפים", note: "שני הדברים שתנסו ראשונים הם בדיוק השניים שלא תומכים בעברית.", interactive: true },
       { slug: "bchirat-model-gemini", n: 4, title: "למה Flash הוא 3.8 ו־Pro הוא 3.1", note: "המספר הגבוה יותר אינו הדגם החזק יותר." },
       { slug: "canvas", n: 5, title: "השיחה ו־Canvas: לראות תוצאה ולא טקסט", note: "ומה אפשר לעשות בנייד ומה לא." },
-      { slug: "gems", n: 6, title: "Gems: עוזר קבוע למשימה שחוזרת", note: "הדבר הכי קרוב לפרומפט קבוע לצוות." },
+      { slug: "gems", n: 6, title: "סקילים: עוזר קבוע למשימה שחוזרת", note: "מה שנקרא עד לאחרונה Gems, והדבר הכי קרוב לפרומפט קבוע לצוות." },
       { slug: "mechkar-amok-gemini", n: 7, title: "מחקר עמוק שקורא גם את המייל והדרייב שלכם", note: "מה שאין למתחרים, ומה שמפחיד את מחלקת האבטחה." },
       { slug: "notebook", n: 8, title: "Gemini Notebook: מהמסמכים שלכם למקור אמת", note: "השם החדש של NotebookLM, והמגבלות שמגיעות מהר.", interactive: true },
       { slug: "skirot-shema", n: 9, title: "סקירות שמע ווידאו: פודקאסט בעברית מהנהלים שלכם", note: "ההדגמה שהכי טוב עוברת בחדר." },
