@@ -1,0 +1,110 @@
+---
+/**
+ * סרטון יוטיוב שנטען רק בלחיצה.
+ * עד הלחיצה לא נטען שום דבר מיוטיוב ולא נשמרת עוגייה: מוצג רק כפתור שלנו.
+ * אחרי הלחיצה נטען הנגן מהכתובת של יוטיוב שלא שומרת עוגיות עד שמנגנים.
+ * הכתובת הזאת היא היחידה שמותרת ב-frame-src ב-vercel.json.
+ *
+ * שימוש ב-MDX:
+ *   import YouTubeLite from '../../components/YouTubeLite.astro';
+ *   <YouTubeLite id="XXXXXXXXXXX" title="מה רואים בסרטון" by="שם הערוץ" lang="באנגלית" />
+ */
+interface Props {
+  id: string;      // מזהה הסרטון ביוטיוב, אחת־עשרה תווים
+  title: string;   // מה רואים בסרטון, בעברית
+  by: string;      // שם הערוץ שהעלה אותו
+  lang?: string;   // למשל "באנגלית"
+}
+const { id, title, by, lang } = Astro.props;
+---
+
+<figure class="yt">
+  <div class="yt__frame" data-yt={id} data-yt-title={title}>
+    <button type="button" class="yt__btn" aria-label={`הפעלת הסרטון: ${title}`}>
+      <span class="yt__play" aria-hidden="true"></span>
+      <span class="yt__title">{title}</span>
+      <span class="yt__note">לחיצה תטען את הסרטון מיוטיוב</span>
+    </button>
+  </div>
+  <figcaption class="yt__cap">
+    סרטון של {by}{lang ? `, ${lang}` : ''}. הוא לא שלנו, והוא נטען מיוטיוב רק אחרי שלוחצים.
+    <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">לצפייה ביוטיוב</a>
+  </figcaption>
+</figure>
+
+<script is:inline data-astro-rerun>
+  (function () {
+    document.querySelectorAll('.yt__frame[data-yt]').forEach(function (box) {
+      var btn = box.querySelector('.yt__btn');
+      if (!btn || btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        var id = box.getAttribute('data-yt');
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+        f.title = box.getAttribute('data-yt-title') || '';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.setAttribute('allowfullscreen', '');
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.style.cssText = 'position:absolute;inset:0;inline-size:100%;block-size:100%;border:0;';
+        box.innerHTML = '';
+        box.appendChild(f);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .yt { margin: 1.5rem 0; }
+  .yt__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-card);
+    overflow: hidden;
+    background: var(--deep, #0C2831);
+  }
+  .yt__btn {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 0;
+    background: #0C2831;
+    color: #F1F4F4;
+    font: inherit;
+    cursor: pointer;
+    text-align: center;
+  }
+  .yt__play {
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: 50%;
+    background: var(--accent);
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+  .yt__play::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transform: translate(-40%, -50%);
+    border-style: solid;
+    border-width: 0.7rem 0 0.7rem 1.1rem;
+    border-color: transparent transparent transparent #0C2831;
+  }
+  [dir="rtl"] .yt__play::after { transform: translate(40%, -50%); }
+  .yt__btn:hover .yt__play, .yt__btn:focus-visible .yt__play { transform: scale(1.08); }
+  .yt__btn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .yt__title { font-weight: 700; font-size: var(--t-lg); max-inline-size: 34ch; line-height: 1.4; }
+  .yt__note { font-size: var(--t-sm); opacity: 0.8; }
+  .yt__cap { font-size: var(--t-sm); color: var(--ink-muted); margin-block-start: 0.5rem; line-height: 1.7; }
+  @media (prefers-reduced-motion: reduce) { .yt__play { transition: none; } }
+</style>
