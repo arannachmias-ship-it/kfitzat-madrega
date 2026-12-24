@@ -94,6 +94,12 @@ ok(sentBody.html.includes('שלום\nשורה שנייה') && !sentBody.html.inc
 ok(sentBody.html.includes('&lt;') === false && sentBody.html.includes('דנה'), 'HTML במייל מוברח (אין תגיות מהקלט)');
 r = res(); await pniya(req({ headers: SAME, body: { name: '<b>x</b>', email: 'a@b.co', message: '<script>alert(1)</script>' } }), r);
 ok(JSON.parse(calls[1].init.body).html.includes('&lt;script&gt;'), 'תגיות בקלט מוברחות במייל');
+r = res(); await pniya(req({ headers: SAME, body: { name: 'a', email: 'a@b.co', message: 'hello there friend', page: '/hatnaa', source: { utm_source: 'linkedin', utm_campaign: 'dec<b>', ref: 'www.linkedin.com', landing: '/hatnaa', evil: 'x'.repeat(500) } } }), r);
+const srcHtml = JSON.parse(calls[2].init.body).html;
+ok(r.out.status === 200 && srcHtml.includes('linkedin / dec&lt;b&gt;') && srcHtml.includes('www.linkedin.com') && srcHtml.includes('/hatnaa') && !srcHtml.includes('xxxx'), 'source: utm, ref and page reach the mail, escaped, unknown keys dropped');
+r = res(); await pniya(req({ headers: SAME, body: { name: 'a', email: 'a@b.co', message: 'hello there friend', source: 'junk' } }), r);
+ok(r.out.status === 200 && JSON.parse(calls[3].init.body).html.includes('כניסה ישירה'), 'source: junk or missing source still sends, marked as direct');
+_resetRateLimits();
 for (let i = 0; i < 6; i++) { r = res(); await pniya(req({ headers: SAME, body: { name: 'a', email: 'a@b.co', message: 'hello there friend' } }), r); }
 ok(r.out.status === 429, 'IP אחד, יותר מחמש פניות בעשר דקות: 429');
 

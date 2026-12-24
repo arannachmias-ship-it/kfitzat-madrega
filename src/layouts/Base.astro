@@ -48,6 +48,28 @@ const url = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.ur
         document.addEventListener('astro:after-swap', apply);
       })();
     </script>
+    <script is:inline>
+      // where the visitor came from, for the contact form: utm tags, outside referrer, first page.
+      // kept in sessionStorage only (gone when the tab closes) and sent only with a form the visitor submits.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search);
+          var s = {};
+          var tagged = false;
+          ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
+            var v = q.get(k);
+            if (v) { s[k] = v.slice(0, 80); tagged = true; }
+          });
+          if (!tagged && sessionStorage.getItem('nx_src')) return;
+          try {
+            var h = document.referrer ? new URL(document.referrer).hostname : '';
+            if (h && h !== location.hostname) s.ref = h.slice(0, 80);
+          } catch (e) {}
+          s.landing = location.pathname.slice(0, 80);
+          sessionStorage.setItem('nx_src', JSON.stringify(s));
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>

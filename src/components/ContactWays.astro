@@ -87,6 +87,9 @@ function initPniya() {
       if (!email) return say('צריך כתובת מייל', 'bad');
       if (message.length < 10) return say('כתבו שורה או שתיים על מה שאתם צריכים', 'bad');
 
+      let source = {};
+      try { source = JSON.parse(sessionStorage.getItem('nx_src') || '{}') || {}; } catch {}
+
       btn.disabled = true;
       btn.textContent = 'שולח…';
       status.hidden = true;
@@ -95,7 +98,7 @@ function initPniya() {
         const r = await fetch('/api/pniya', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, message, website: data.get('website') || '' }),
+          body: JSON.stringify({ name, email, message, website: data.get('website') || '', source, page: location.pathname }),
         });
         const out = await r.json().catch(() => ({}));
 

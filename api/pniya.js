@@ -25,6 +25,26 @@ function esc(s) {
   }[c]));
 }
 
+const SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'landing'];
+
+/** מאיפה הפונה הגיע: רק שדות מוכרים, רק טקסט קצר, ושורה אחת קריאה למייל. */
+function sourceLine(source, page) {
+  const src = source && typeof source === 'object' && !Array.isArray(source) ? source : {};
+  const s = {};
+  for (const k of SOURCE_KEYS) {
+    if (typeof src[k] === 'string') { const v = clean(src[k], 80); if (v) s[k] = v; }
+  }
+  const parts = [];
+  const tags = [s.utm_source, s.utm_medium, s.utm_campaign, s.utm_content].filter(Boolean).join(' / ');
+  if (tags) parts.push(`קישור מסומן: ${tags}`);
+  if (s.ref) parts.push(`הגיע מהאתר: ${s.ref}`);
+  if (!tags && !s.ref) parts.push('כניסה ישירה או מקור לא ידוע');
+  if (s.landing) parts.push(`עמוד ראשון: ${s.landing}`);
+  const p = typeof page === 'string' ? clean(page, 80) : '';
+  if (p) parts.push(`הטופס מולא בעמוד: ${p}`);
+  return parts.join(' · ');
+}
+
 export default async function handler(req, res) {
   apiHeaders(res);
   const apiKey = process.env.RESEND_API_KEY;
@@ -83,6 +103,8 @@ export default async function handler(req, res) {
   <p>שם: ${esc(name)}<br>מייל: <a href="mailto:${esc(email)}" dir="ltr">${esc(email)}</a></p>
   <hr>
   <p style="white-space:pre-wrap">${esc(message)}</p>
+  <hr>
+  <p style="font-size:13px;color:#5B6B70">מאיפה הגיע: <span dir="auto">${esc(sourceLine(body.source, body.page))}</span></p>
 </body></html>`;
 
   try {
